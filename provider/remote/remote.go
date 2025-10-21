@@ -67,6 +67,7 @@ type ProviderRemote struct {
 	exclude        *regexp.Regexp
 	include        *regexp.Regexp
 	overrideDialer *option.OverrideDialerOptions
+	overrideTLS    *option.OverrideTLSOptions
 }
 
 func NewProviderRemote(ctx context.Context, router adapter.Router, logFactory log.Factory, tag string, options option.ProviderRemoteOptions) (adapter.Provider, error) {
@@ -115,6 +116,7 @@ func NewProviderRemote(ctx context.Context, router adapter.Router, logFactory lo
 		exclude:        (*regexp.Regexp)(options.Exclude),
 		include:        (*regexp.Regexp)(options.Include),
 		overrideDialer: options.OverrideDialer,
+		overrideTLS:    options.OverrideTLS,
 	}, nil
 }
 
@@ -419,7 +421,7 @@ func (s *ProviderRemote) saveCacheFile(hasInfo bool, info adapter.SubscriptionIn
 }
 
 func (s *ProviderRemote) updateProviderFromContent(content string) error {
-	outboundOpts, err := parser.ParseSubscription(s.ctx, content, s.overrideDialer)
+	outboundOpts, err := parser.ParseSubscription(s.ctx, content, s.overrideDialer, s.overrideTLS)
 	if err != nil {
 		return err
 	}
